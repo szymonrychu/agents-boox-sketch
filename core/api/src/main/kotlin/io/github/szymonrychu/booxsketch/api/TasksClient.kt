@@ -50,6 +50,7 @@ class TasksClient(
         title: String,
         body: String?,
         labels: List<String>,
+        spec: String? = null,
     ): TaskDto =
         send(
             "/tasks",
@@ -60,6 +61,7 @@ class TasksClient(
                 put("title", title)
                 if (!body.isNullOrEmpty()) put("body", body)
                 put("labels", strings(labels))
+                if (!spec.isNullOrEmpty()) put("spec", spec)
             },
         )
 

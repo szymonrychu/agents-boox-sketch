@@ -109,6 +109,14 @@ class TasksClientTest {
         }
 
     @Test
+    fun create_sends_spec_when_given() =
+        runTest {
+            server.enqueue(ok(emptyJson, 201))
+            client.create("key-1", "task", "T", null, emptyList(), "S-140")
+            assertThat(bodyOf(server.takeRequest())["spec"]!!.jsonPrimitive.content).isEqualTo("S-140")
+        }
+
+    @Test
     fun patch_labels_sends_version_and_labels_only() =
         runTest {
             server.enqueue(ok(taskJson))
