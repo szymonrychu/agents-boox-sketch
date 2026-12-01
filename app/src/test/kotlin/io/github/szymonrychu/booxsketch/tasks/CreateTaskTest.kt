@@ -48,7 +48,7 @@ class CreateTaskTest {
         relay.shutdown()
     }
 
-    private fun vm(key: String = "key-1") = CreateTaskViewModel(relay.client, scope, { created = it }, clientKey = key)
+    private fun vm(key: String = "key-1") = CreateTaskViewModel(relay.client, scope, { created = it }, clientKey = key).also { it.setSpec("S-1") }
 
     private fun awaitRequests(n: Int) = runBlocking { withTimeout(5_000) { while (relay.requests.size < n) kotlinx.coroutines.delay(10) } }
 
@@ -136,8 +136,8 @@ class CreateTaskTest {
 
     @Test
     fun new_form_gets_a_new_client_key() {
-        val a = CreateTaskViewModel(relay.client, scope, {})
-        val b = CreateTaskViewModel(relay.client, scope, {})
+        val a = CreateTaskViewModel(relay.client, scope, {}).also { it.setSpec("S-1") }
+        val b = CreateTaskViewModel(relay.client, scope, {}).also { it.setSpec("S-1") }
         a.setTitle("A")
         b.setTitle("B")
         a.submit()
@@ -155,5 +155,45 @@ class CreateTaskTest {
         assertThat(vm.state.value.labelError).isNotNull()
         vm.removeLabel("boox")
         assertThat(vm.state.value.labels).isEmpty()
+    }
+
+    @Test
+    fun task_needs_a_spec_key_and_idea_does_not() {
+        val vm = CreateTaskViewModel(relay.client, scope, {})
+        vm.setTitle("T")
+        assertThat(vm.state.value.canSubmit).isFalse()
+        vm.setSpec("nope")
+        assertThat(vm.state.value.canSubmit).isFalse()
+        vm.setSpec("S-140")
+        assertThat(vm.state.value.canSubmit).isTrue()
+        vm.setSpec("")
+        vm.setKind("idea")
+        assertThat(vm.state.value.canSubmit).isTrue()
+    }
+
+    @Test
+    fun spec_field_shown_for_task_only_and_sent_in_request() {
+        val vm = CreateTaskViewModel(relay.client, scope, {})
+        compose.setContent { EinkTheme { CreateTaskScreen(vm, {}) } }
+        compose.onNodeWithTag(TAG_CREATE_SPEC).assertExists()
+        compose.onNodeWithTag(TAG_CREATE_SPEC).performTextInput("S-140")
+        compose.onNodeWithTag(TAG_CREATE_TITLE).performTextInput("T")
+        compose.onNodeWithTag(TAG_CREATE_SUBMIT).performClick()
+        awaitRequests(1)
+        val body = Json.parseToJsonElement(relay.requests[0].body.clone().readUtf8()).jsonObject
+        assertThat(body["spec"]!!.jsonPrimitive.content).isEqualTo("S-140")
+        compose.onNodeWithTag(TAG_CREATE_KIND_IDEA).performClick()
+        compose.onNodeWithTag(TAG_CREATE_SPEC).assertDoesNotExist()
+    }
+
+    @Test
+    fun spec_required_error_from_taskboard_shown_inline() {
+        relay.handler = { FakeRelay.taskboardError(422, "spec_required", "a task needs a spec") }
+        val vm = vm()
+        compose.setContent { EinkTheme { CreateTaskScreen(vm, {}) } }
+        compose.onNodeWithTag(TAG_CREATE_TITLE).performTextInput("T")
+        compose.onNodeWithTag(TAG_CREATE_SUBMIT).performClick()
+        compose.waitUntil(5_000) { vm.state.value.error != null }
+        compose.onNodeWithText("a task needs a spec").assertExists()
     }
 }

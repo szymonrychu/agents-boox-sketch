@@ -14,18 +14,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 const val MAX_TITLE = 200
+private val SPEC_KEY = Regex("S-\\d+")
 
 data class CreateTaskState(
     val kind: String = "task",
     val title: String = "",
     val body: String = "",
+    val spec: String = "",
     val labels: List<String> = emptyList(),
     val labelError: String? = null,
     val submitting: Boolean = false,
     val error: String? = null,
 ) {
     val titleError: String? get() = if (title.length > MAX_TITLE) "Title is at most $MAX_TITLE characters" else null
-    val canSubmit: Boolean get() = title.isNotBlank() && titleError == null && !submitting
+    val specError: String? get() =
+        when {
+            kind != "task" -> null
+            spec.isBlank() -> "A task needs a spec key (for example S-123)"
+            !SPEC_KEY.matches(spec.trim()) -> "Spec key looks like S-123"
+            else -> null
+        }
+    val canSubmit: Boolean get() = title.isNotBlank() && titleError == null && specError == null && !submitting
 }
 
 /** One create form. Its client key is made once and reused by every retry, so a double tap or a retry never doubles the task. */
@@ -45,6 +54,8 @@ class CreateTaskViewModel(
 
     fun setBody(body: String) = mutable.update { it.copy(body = body) }
 
+    fun setSpec(spec: String) = mutable.update { it.copy(spec = spec.replace("\n", "").trim()) }
+
     fun addLabel(raw: String) {
         when (val result = TaskLabels.add(mutable.value.labels, raw)) {
             is LabelResult.Added -> mutable.update { it.copy(labels = result.labels, labelError = null) }
@@ -62,7 +73,7 @@ class CreateTaskViewModel(
         mutable.update { it.copy(submitting = true, error = null) }
         scope.launch {
             try {
-                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels)
+                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels, s.spec.takeIf { s.kind == "task" })
                 mutable.update { it.copy(submitting = false) }
                 onCreated(task.key)
             } catch (e: CancellationException) {
