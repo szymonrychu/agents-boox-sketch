@@ -84,6 +84,7 @@ bad="$(git log --all --format='%H|%an|%ae|%cn|%ce' | awk -F'|' '
   function ok(name, email) {
     if (email ~ /\[bot\]@users\.noreply\.github\.com$/) return 1
     if (email ~ /@users\.noreply\.github\.com$/ && name == "szymonrychu") return 1
+    if (email ~ /@users\.noreply\.github\.com$/ && name == "tatara-bot") return 1
     return 0
   }
   # GitHub squash merges take the author name from the GitHub profile display name.
