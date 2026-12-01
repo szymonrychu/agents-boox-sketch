@@ -124,6 +124,21 @@ class PublicCheckTest(unittest.TestCase):
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_public_check_allows_tatara_bot_noreply_author(self):
+        commit(
+            self.repo,
+            "a.txt",
+            "x\n",
+            author=("tatara-bot", "2+tatara-bot@users.noreply.github.com"),
+        )
+        result = self.run_check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_public_check_flags_tatara_bot_non_noreply_email(self):
+        commit(self.repo, "a.txt", "x\n", author=("tatara-bot", "bot@example.org"))
+        result = self.run_check()
+        self.assertNotEqual(result.returncode, 0)
+
     def test_public_check_ignores_version_numbers(self):
         commit(self.repo, "versions.txt", "2.10.1\n")
         result = self.run_check()
