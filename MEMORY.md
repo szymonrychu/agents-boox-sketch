@@ -1467,3 +1467,4 @@ the per-region firmware config (`EpdController.setScreenHandWritingRegionConfig`
   `scripts/next_version.py` and its identity test were deleted (the test asserted identity with the
   deleted copy). Output was identical (empty on a tagged HEAD).
 - 2026-12-01: create task form has a required spec key field (S-123 pattern) for kind=task, sent as spec; idea exempt; taskboard spec_required 422 shown inline (S-140).
+- 2026-12-01: public_check.sh allows author/committer name tatara-bot only with a users.noreply.github.com email (D-1074; never a non-noreply address, personal data is not whitelisted). Boox PRs land with rebase-merge so commits keep szymonrychu authorship and committer GitHub (S-140).
