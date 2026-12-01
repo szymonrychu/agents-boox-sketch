@@ -48,7 +48,8 @@ class CreateTaskTest {
         relay.shutdown()
     }
 
-    private fun vm(key: String = "key-1") = CreateTaskViewModel(relay.client, scope, { created = it }, clientKey = key).also { it.setSpec("S-1") }
+    private fun vm(key: String = "key-1") =
+        CreateTaskViewModel(relay.client, scope, { created = it }, clientKey = key).also { it.setSpec("S-1") }
 
     private fun awaitRequests(n: Int) = runBlocking { withTimeout(5_000) { while (relay.requests.size < n) kotlinx.coroutines.delay(10) } }
 
@@ -71,6 +72,16 @@ class CreateTaskTest {
         compose.onNodeWithTag(TAG_CREATE_SUBMIT).assertIsNotEnabled()
         compose.onNodeWithTag(TAG_CREATE_TITLE).performTextInput("Real")
         compose.onNodeWithTag(TAG_CREATE_SUBMIT).assertIsEnabled()
+    }
+
+    @Test
+    fun spec_key_s0_rejected() {
+        val vm = vm()
+        vm.setTitle("Real")
+        vm.setSpec("S-0")
+        assertThat(vm.state.value.canSubmit).isFalse()
+        vm.setSpec("S-10")
+        assertThat(vm.state.value.canSubmit).isTrue()
     }
 
     @Test
