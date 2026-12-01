@@ -191,7 +191,14 @@ class CreateTaskTest {
         compose.onNodeWithTag(TAG_CREATE_TITLE).performTextInput("T")
         compose.onNodeWithTag(TAG_CREATE_SUBMIT).performClick()
         awaitRequests(1)
-        val body = Json.parseToJsonElement(relay.requests[0].body.clone().readUtf8()).jsonObject
+        val body =
+            Json
+                .parseToJsonElement(
+                    relay.requests[0]
+                        .body
+                        .clone()
+                        .readUtf8(),
+                ).jsonObject
         assertThat(body["spec"]!!.jsonPrimitive.content).isEqualTo("S-140")
         compose.onNodeWithTag(TAG_CREATE_KIND_IDEA).performClick()
         compose.onNodeWithTag(TAG_CREATE_SPEC).assertDoesNotExist()
