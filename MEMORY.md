@@ -1466,3 +1466,4 @@ the per-region firmware config (`EpdController.setScreenHandWritingRegionConfig`
 - The release job runs `next-version` from agents-common v0.23.0 through `pipx run`; the local
   `scripts/next_version.py` and its identity test were deleted (the test asserted identity with the
   deleted copy). Output was identical (empty on a tagged HEAD).
+- 2026-12-01: create task form has a required spec key field (S-123 pattern) for kind=task, sent as spec; idea exempt; taskboard spec_required 422 shown inline (S-140).
