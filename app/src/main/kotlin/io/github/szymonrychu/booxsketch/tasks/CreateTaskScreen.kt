@@ -41,7 +41,7 @@ const val TAG_CREATE_KIND_IDEA = "create_kind_idea"
 
 fun createLabelTag(label: String) = "create_label_$label"
 
-/** Full-screen create form: kind, title (max 200), spec key (tasks), description, labels. */
+/** Full-screen create form: kind, title (max 200), spec key, description, labels. */
 @Composable
 fun CreateTaskScreen(
     vm: CreateTaskViewModel,
@@ -71,17 +71,15 @@ fun CreateTaskScreen(
             modifier = Modifier.fillMaxWidth().testTag(TAG_CREATE_TITLE),
         )
         state.titleError?.let { Text(it, Modifier.testTag(TAG_CREATE_TITLE_ERROR)) }
-        if (state.kind == "task") {
-            OutlinedTextField(
-                value = state.spec,
-                onValueChange = vm::setSpec,
-                label = { Text("Spec (S-123)") },
-                singleLine = true,
-                isError = state.spec.isNotEmpty() && state.specError != null,
-                modifier = Modifier.fillMaxWidth().testTag(TAG_CREATE_SPEC),
-            )
-            state.specError?.let { Text(it, Modifier.testTag(TAG_CREATE_SPEC_ERROR)) }
-        }
+        OutlinedTextField(
+            value = state.spec,
+            onValueChange = vm::setSpec,
+            label = { Text("Spec (S-123)") },
+            singleLine = true,
+            isError = state.spec.isNotEmpty() && state.specError != null,
+            modifier = Modifier.fillMaxWidth().testTag(TAG_CREATE_SPEC),
+        )
+        state.specError?.let { Text(it, Modifier.testTag(TAG_CREATE_SPEC_ERROR)) }
         OutlinedTextField(
             value = state.body,
             onValueChange = vm::setBody,

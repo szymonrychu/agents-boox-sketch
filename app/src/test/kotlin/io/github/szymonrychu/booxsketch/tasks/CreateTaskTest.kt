@@ -169,7 +169,7 @@ class CreateTaskTest {
     }
 
     @Test
-    fun task_needs_a_spec_key_and_idea_does_not() {
+    fun task_and_idea_both_need_a_spec_key() {
         val vm = CreateTaskViewModel(relay.client, scope, {})
         vm.setTitle("T")
         assertThat(vm.state.value.canSubmit).isFalse()
@@ -179,11 +179,15 @@ class CreateTaskTest {
         assertThat(vm.state.value.canSubmit).isTrue()
         vm.setSpec("")
         vm.setKind("idea")
+        assertThat(vm.state.value.canSubmit).isFalse()
+        vm.setSpec("nope")
+        assertThat(vm.state.value.canSubmit).isFalse()
+        vm.setSpec("S-140")
         assertThat(vm.state.value.canSubmit).isTrue()
     }
 
     @Test
-    fun spec_field_shown_for_task_only_and_sent_in_request() {
+    fun spec_field_shown_for_every_kind_and_sent_in_request() {
         val vm = CreateTaskViewModel(relay.client, scope, {})
         compose.setContent { EinkTheme { CreateTaskScreen(vm, {}) } }
         compose.onNodeWithTag(TAG_CREATE_SPEC).assertExists()
@@ -201,7 +205,7 @@ class CreateTaskTest {
                 ).jsonObject
         assertThat(body["spec"]!!.jsonPrimitive.content).isEqualTo("S-140")
         compose.onNodeWithTag(TAG_CREATE_KIND_IDEA).performClick()
-        compose.onNodeWithTag(TAG_CREATE_SPEC).assertDoesNotExist()
+        compose.onNodeWithTag(TAG_CREATE_SPEC).assertExists()
     }
 
     @Test

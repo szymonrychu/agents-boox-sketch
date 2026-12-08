@@ -1466,6 +1466,7 @@ the per-region firmware config (`EpdController.setScreenHandWritingRegionConfig`
 - The release job runs `next-version` from agents-common v0.23.0 through `pipx run`; the local
   `scripts/next_version.py` and its identity test were deleted (the test asserted identity with the
   deleted copy). Output was identical (empty on a tagged HEAD).
-- 2026-12-01: create task form has a required spec key field (S-123 pattern) for kind=task, sent as spec; idea exempt; taskboard spec_required 422 shown inline (S-140).
+- 2026-12-01: create task form has a required spec key field (S-123 pattern) for every kind, sent as spec; taskboard spec_required 422 shown inline (S-140).
 - 2026-12-01: public_check.sh allows author/committer name tatara-bot only with a users.noreply.github.com email (D-1074; never a non-noreply address, personal data is not whitelisted). Boox PRs land with rebase-merge so commits keep szymonrychu authorship and committer GitHub (S-140).
 - 2026-12-05: the public-check job checks out the PR head sha, not the synthetic refs/pull/N/merge commit. That merge commit is authored by the PR opener (tatara-bot, non-noreply email) and never lands on main because PRs are rebase-merged (D-1074), yet it failed the identity check. Push runs unchanged. Approved D-1165 (T-914).
+- 2026-12-08: spec key now required for ideas too (taskboard v1.0.0 rejects any spec-less create, D1377: ideas start as specs); supersedes the idea exemption above (T-1342, S-292).
