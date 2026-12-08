@@ -29,8 +29,7 @@ data class CreateTaskState(
     val titleError: String? get() = if (title.length > MAX_TITLE) "Title is at most $MAX_TITLE characters" else null
     val specError: String? get() =
         when {
-            kind != "task" -> null
-            spec.isBlank() -> "A task needs a spec key (for example S-123)"
+            spec.isBlank() -> "A task or idea needs a spec key (for example S-123)"
             !SPEC_KEY.matches(spec.trim()) -> "Spec key looks like S-123"
             else -> null
         }
@@ -73,8 +72,7 @@ class CreateTaskViewModel(
         mutable.update { it.copy(submitting = true, error = null) }
         scope.launch {
             try {
-                val spec = s.spec.takeIf { s.kind == "task" }
-                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels, spec)
+                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels, s.spec)
                 mutable.update { it.copy(submitting = false) }
                 onCreated(task.key)
             } catch (e: CancellationException) {
