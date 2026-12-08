@@ -72,8 +72,7 @@ class CreateTaskViewModel(
         mutable.update { it.copy(submitting = true, error = null) }
         scope.launch {
             try {
-                val spec = s.spec.takeIf { s.kind == "task" }
-                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels, spec)
+                val task = client.create(clientKey, s.kind, s.title.trim(), s.body.ifBlank { null }, s.labels, s.spec)
                 mutable.update { it.copy(submitting = false) }
                 onCreated(task.key)
             } catch (e: CancellationException) {

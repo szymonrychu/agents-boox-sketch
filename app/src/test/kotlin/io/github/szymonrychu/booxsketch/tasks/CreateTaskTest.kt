@@ -209,6 +209,27 @@ class CreateTaskTest {
     }
 
     @Test
+    fun idea_submit_sends_spec_and_kind_idea() {
+        val vm = CreateTaskViewModel(relay.client, scope, {})
+        compose.setContent { EinkTheme { CreateTaskScreen(vm, {}) } }
+        compose.onNodeWithTag(TAG_CREATE_KIND_IDEA).performClick()
+        compose.onNodeWithTag(TAG_CREATE_SPEC).performTextInput("S-140")
+        compose.onNodeWithTag(TAG_CREATE_TITLE).performTextInput("T")
+        compose.onNodeWithTag(TAG_CREATE_SUBMIT).performClick()
+        awaitRequests(1)
+        val body =
+            Json
+                .parseToJsonElement(
+                    relay.requests[0]
+                        .body
+                        .clone()
+                        .readUtf8(),
+                ).jsonObject
+        assertThat(body["kind"]!!.jsonPrimitive.content).isEqualTo("idea")
+        assertThat(body["spec"]!!.jsonPrimitive.content).isEqualTo("S-140")
+    }
+
+    @Test
     fun spec_required_error_from_taskboard_shown_inline() {
         relay.handler = { FakeRelay.taskboardError(422, "spec_required", "a task needs a spec") }
         val vm = vm()
